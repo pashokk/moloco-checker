@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Moloco Creative Policy Checker</title>
+<title>Moloco Update Notification Policy Checker</title>
 <style>
   :root {
     --bg: #0f1117;
@@ -24,19 +24,17 @@
     background: var(--bg); color: var(--text);
     min-height: 100vh; padding: 32px 16px;
   }
-  .container { max-width: 860px; margin: 0 auto; }
+  .container { max-width: 820px; margin: 0 auto; }
 
-  /* Header */
   header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
   .logo {
     width: 40px; height: 40px;
     background: linear-gradient(135deg, #4f6ef7, #7c3aed);
     border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;
   }
-  header h1 { font-size: 22px; font-weight: 700; }
+  header h1 { font-size: 21px; font-weight: 700; }
   header p { font-size: 13px; color: var(--muted); margin-top: 2px; }
 
-  /* API key bar */
   .api-bar {
     display: flex; gap: 8px; align-items: center;
     background: var(--surface); border: 1px solid var(--border);
@@ -45,19 +43,16 @@
   .api-bar label { font-size: 12px; color: var(--muted); white-space: nowrap; }
   .api-bar input {
     flex: 1; background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 6px; padding: 6px 10px; color: var(--text); font-size: 13px;
-    font-family: monospace;
+    border-radius: 6px; padding: 6px 10px; color: var(--text); font-size: 13px; font-family: monospace;
   }
   .api-bar input:focus { outline: none; border-color: var(--accent); }
-  .api-bar .save-btn {
+  .save-btn {
     font-size: 12px; padding: 6px 12px; border-radius: 6px;
-    border: 1px solid var(--accent); background: transparent; color: var(--accent);
-    cursor: pointer; white-space: nowrap;
+    border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; white-space: nowrap;
   }
-  .api-bar .save-btn:hover { background: rgba(79,110,247,.15); }
+  .save-btn:hover { background: rgba(79,110,247,.15); }
   .api-key-status { font-size: 11px; white-space: nowrap; }
 
-  /* Drop zone */
   .dropzone {
     border: 2px dashed var(--border); border-radius: var(--radius);
     padding: 48px 24px; text-align: center; cursor: pointer;
@@ -69,7 +64,6 @@
   .dropzone p { font-size: 13px; color: var(--muted); }
   .dropzone input { display: none; }
 
-  /* File info */
   #file-info {
     display: none; background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 16px 20px; margin-bottom: 20px;
@@ -86,18 +80,15 @@
     background: var(--surface2); border: 1px solid var(--border); color: var(--text);
   }
 
-  /* AI Review button */
   #review-btn {
     width: 100%; padding: 14px; border-radius: var(--radius);
     background: linear-gradient(135deg, #4f6ef7, #7c3aed);
     border: none; color: white; font-size: 15px; font-weight: 600;
-    cursor: pointer; transition: opacity .2s; margin-bottom: 20px;
-    display: none;
+    cursor: pointer; transition: opacity .2s; margin-bottom: 20px; display: none;
   }
   #review-btn:hover { opacity: .9; }
   #review-btn:disabled { opacity: .5; cursor: not-allowed; }
 
-  /* Progress */
   #progress-bar {
     display: none; background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 18px 20px; margin-bottom: 20px;
@@ -115,45 +106,64 @@
   .step-chip.error { border-color: var(--fail); color: var(--fail); }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
 
-  /* Results */
   #results { display: none; }
-  .section {
+
+  /* Summary card */
+  .ai-summary {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px;
+    font-size: 13px; line-height: 1.6;
+  }
+  .ai-summary-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+
+  /* Check cards */
+  .check-card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); margin-bottom: 12px; overflow: hidden;
   }
-  .section-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 18px; cursor: pointer; user-select: none; gap: 10px;
+  .check-card.violation { border-color: var(--fail); box-shadow: 0 0 0 1px var(--fail); }
+  .check-card.warning  { border-color: var(--warn); }
+  .check-card.compliant { border-color: var(--pass); }
+
+  .check-header {
+    display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+    cursor: pointer; user-select: none;
   }
-  .section-header:hover { background: var(--surface2); }
-  .section-title { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
-  .section-badge {
-    font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 600;
+  .check-header:hover { background: var(--surface2); }
+  .check-icon { font-size: 20px; flex-shrink: 0; }
+  .check-title { flex: 1; }
+  .check-title h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .check-title p { font-size: 12px; color: var(--muted); }
+  .check-badge {
+    font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 20px; white-space: nowrap;
   }
   .badge-pass { background: rgba(34,197,94,.15); color: var(--pass); border: 1px solid var(--pass); }
   .badge-warn { background: rgba(245,158,11,.15); color: var(--warn); border: 1px solid var(--warn); }
   .badge-fail { background: rgba(239,68,68,.15); color: var(--fail); border: 1px solid var(--fail); }
-  .badge-na   { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
   .chevron { font-size: 12px; color: var(--muted); transition: transform .2s; }
-  .section.open .chevron { transform: rotate(90deg); }
-  .section-body { display: none; padding: 0 18px 16px; border-top: 1px solid var(--border); }
-  .section.open .section-body { display: block; }
+  .check-card.open .chevron { transform: rotate(90deg); }
 
-  .check-item {
-    display: flex; align-items: flex-start; gap: 12px;
-    padding: 12px 0; border-bottom: 1px solid var(--border);
+  .check-body {
+    display: none; padding: 12px 18px 16px; border-top: 1px solid var(--border);
+    font-size: 13px; line-height: 1.6;
   }
-  .check-item:last-child { border-bottom: none; }
-  .check-status { font-size: 16px; flex-shrink: 0; padding-top: 1px; }
-  .check-label { flex: 1; font-size: 13px; line-height: 1.5; }
-  .check-label strong { display: block; margin-bottom: 2px; }
-  .check-label .reason { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .check-card.open .check-body { display: block; }
+  .check-body .reason { color: var(--muted); }
+  .check-body .evidence {
+    margin-top: 10px; padding: 10px 12px;
+    background: var(--surface2); border-radius: 6px;
+    font-size: 12px; color: var(--text); border-left: 3px solid var(--border);
+  }
+  .check-card.violation .check-body .evidence { border-left-color: var(--fail); }
+  .check-card.warning  .check-body .evidence { border-left-color: var(--warn); }
 
-  /* Tech specs inline */
-  .spec-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-  .spec-row:last-child { border-bottom: none; }
-  .spec-val { font-size: 12px; color: var(--muted); }
-  .spec-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  /* Divider */
+  .section-divider {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .07em;
+    padding: 8px 0 10px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-divider::after { content:''; flex:1; height:1px; background: var(--border); }
 
   /* Summary bar */
   #summary {
@@ -161,14 +171,12 @@
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 14px 20px;
     display: flex; align-items: center; gap: 16px;
-    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+    box-shadow: 0 8px 32px rgba(0,0,0,.5);
   }
   .summary-label { font-size: 13px; font-weight: 600; flex: 1; }
-  .summary-stats { display: flex; gap: 10px; font-size: 12px; }
+  .summary-stats { display: flex; gap: 12px; font-size: 12px; }
   .stat { display: flex; align-items: center; gap: 4px; }
-  #overall-verdict {
-    font-size: 13px; font-weight: 700; padding: 6px 16px; border-radius: 8px;
-  }
+  #overall-verdict { font-size: 13px; font-weight: 700; padding: 6px 16px; border-radius: 8px; }
   .verdict-pass { background: rgba(34,197,94,.2); color: var(--pass); border: 1px solid var(--pass); }
   .verdict-warn { background: rgba(245,158,11,.2); color: var(--warn); border: 1px solid var(--warn); }
   .verdict-fail { background: rgba(239,68,68,.2); color: var(--fail); border: 1px solid var(--fail); }
@@ -191,22 +199,20 @@
 <div class="container">
 
   <header>
-    <div class="logo">🔍</div>
+    <div class="logo">🔔</div>
     <div>
-      <h1>Creative Policy Checker</h1>
-      <p>Moloco Ads — AI-powered content policy review</p>
+      <h1>Update Notification Policy Checker</h1>
+      <p>Moloco Ads — AI review of update/new-version style creatives</p>
     </div>
   </header>
 
-  <!-- API key -->
-  <div class="api-bar">
+  <div class="api-bar" id="api-bar">
     <label>Anthropic API key</label>
     <input type="password" id="api-key-input" placeholder="sk-ant-..." autocomplete="off">
     <button class="save-btn" onclick="saveKey()">Save</button>
     <span class="api-key-status" id="key-status"></span>
   </div>
 
-  <!-- Drop zone -->
   <div class="dropzone" id="dropzone">
     <div class="icon">📁</div>
     <h2>Drop a creative file here</h2>
@@ -214,7 +220,6 @@
     <input type="file" id="file-input" accept="image/*,video/*">
   </div>
 
-  <!-- File info -->
   <div id="file-info">
     <img id="file-preview" style="display:none">
     <video id="video-preview" style="display:none" muted playsinline></video>
@@ -224,29 +229,24 @@
     </div>
   </div>
 
-  <!-- Review button -->
   <button id="review-btn" onclick="runReview()">✨ Review with Claude AI</button>
 
-  <!-- Error -->
   <div class="error-box" id="error-box"></div>
 
-  <!-- Progress -->
   <div id="progress-bar">
     <div class="progress-label" id="progress-label">Preparing…</div>
     <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
     <div class="progress-steps" id="progress-steps"></div>
   </div>
 
-  <!-- Results -->
   <div id="results"></div>
 
-  <!-- Summary -->
   <div id="summary">
     <span class="summary-label">Overall verdict</span>
     <div class="summary-stats">
-      <span class="stat" style="color:var(--pass)">✓ <span id="count-pass">0</span></span>
-      <span class="stat" style="color:var(--warn)">⚠ <span id="count-warn">0</span></span>
-      <span class="stat" style="color:var(--fail)">✗ <span id="count-fail">0</span></span>
+      <span class="stat" style="color:var(--pass)">✓ <span id="count-pass">0</span> pass</span>
+      <span class="stat" style="color:var(--warn)">⚠ <span id="count-warn">0</span> review</span>
+      <span class="stat" style="color:var(--fail)">✗ <span id="count-fail">0</span> violation</span>
     </div>
     <div id="overall-verdict" class="verdict-pending">Upload a file</div>
     <button id="reset-btn" onclick="location.reload()">Reset</button>
@@ -256,10 +256,49 @@
 </div>
 
 <script>
+// ── Policy definition ──────────────────────────────────────────────────────────
+// Single source of truth — all checks come from here.
+const POLICY = [
+  {
+    id: 'word_update',
+    icon: '🚫',
+    label: 'No word "Update" anywhere',
+    description: 'The word "Update" must not appear ANYWHERE in the creative — not in the CTA button, not in the body text, not in the pop-up message, not in any headline or sub-copy. Using it implies a required system update with no legitimate system requirement, which is considered misleading and will lead to rejection.',
+    rule: 'FAIL if the word "Update" (case-insensitive) appears anywhere in any visible text in the creative.',
+  },
+  {
+    id: 'two_button',
+    icon: '🔘',
+    label: 'No two-button option pattern',
+    description: 'The creative must not use any two-button layout that presents a binary choice, such as "OK / Cancel", "Yes / No", "Accept / Decline", or any equivalent dual-option interactive element. This mimics OS permission dialogs and is prohibited.',
+    rule: 'FAIL if the creative shows two distinct choice buttons side-by-side (positive + negative action). A single CTA button is fine.',
+  },
+  {
+    id: 'close_button',
+    icon: '✖️',
+    label: 'No X (close) button',
+    description: 'An X or close button must not appear in the creative. This is considered a misleading UI element that mimics OS system dialogs and will lead to rejection.',
+    rule: 'FAIL if an X, ×, or close/dismiss button is visible anywhere in the creative.',
+  },
+  {
+    id: 'os_ui',
+    icon: '📱',
+    label: 'Design must not resemble OS system UI',
+    description: 'The creative must not look like a native OS dialog, system alert, permission prompt, or any standard operating system interface element. It must have a clearly game/app-branded design.',
+    rule: 'FAIL if the overall visual style closely resembles a system alert or OS dialog. WARN if there is partial similarity worth a second look.',
+  },
+  {
+    id: 'cta_copy',
+    icon: '✅',
+    label: 'CTA must use gameplay-related copy',
+    description: 'The call-to-action button must use gameplay-related language such as: Play, Play Now, Play New Version, Install, Open, Try Now, Get It, or similar action-oriented gaming copy. Generic or system-style CTAs are not allowed.',
+    rule: 'FAIL if the CTA uses prohibited copy (e.g. "Update", "OK", "Yes"). WARN if the CTA copy is ambiguous. PASS if it uses allowed gameplay copy.',
+  },
+];
+
 // ── API key: server-side (env) or browser fallback ────────────────────────────
 const keyInput = document.getElementById('api-key-input');
 const keyStatus = document.getElementById('key-status');
-const apiBar = document.querySelector('.api-bar');
 let serverKeyAvailable = false;
 
 (async function initKey() {
@@ -269,12 +308,11 @@ let serverKeyAvailable = false;
       const data = await res.json();
       if (data.keyConfigured) {
         serverKeyAvailable = true;
-        apiBar.style.display = 'none'; // key is on server, no need to show input
+        document.getElementById('api-bar').style.display = 'none';
         return;
       }
     }
   } catch (_) {}
-  // No server key — show manual input and load from localStorage
   const k = localStorage.getItem('moloco_anthropic_key');
   if (k) { keyInput.value = k; keyStatus.textContent = '✓ Saved'; keyStatus.style.color = 'var(--pass)'; }
 })();
@@ -288,7 +326,6 @@ function saveKey() {
 
 // ── File handling ──────────────────────────────────────────────────────────────
 let currentFile = null;
-let currentFrames = []; // base64 images
 
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('file-input');
@@ -300,8 +337,7 @@ dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.
 fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFile(fileInput.files[0]); });
 
 function formatBytes(b) {
-  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
-  return (b/1048576).toFixed(1) + ' MB';
+  return b < 1048576 ? (b/1024).toFixed(1) + ' KB' : (b/1048576).toFixed(1) + ' MB';
 }
 
 function handleFile(file) {
@@ -310,7 +346,6 @@ function handleFile(file) {
   if (!isVideo && !isImage) { alert('Please upload an image or video file.'); return; }
 
   currentFile = file;
-  currentFrames = [];
   document.getElementById('results').style.display = 'none';
   document.getElementById('results').innerHTML = '';
   document.getElementById('error-box').style.display = 'none';
@@ -323,29 +358,28 @@ function handleFile(file) {
 
   const tags = document.getElementById('file-tags');
   tags.innerHTML = '';
-  const addTag = (t) => { const s = document.createElement('span'); s.className='tag'; s.textContent=t; tags.appendChild(s); };
+  const addTag = t => { const s = document.createElement('span'); s.className='tag'; s.textContent=t; tags.appendChild(s); };
   addTag(isVideo ? 'Video' : 'Image');
   addTag(file.type.split('/')[1].toUpperCase());
   addTag(formatBytes(file.size));
 
   const url = URL.createObjectURL(file);
-
   if (isImage) {
     const img = document.getElementById('file-preview');
     img.src = url; img.style.display = 'block';
     document.getElementById('video-preview').style.display = 'none';
-    img.onload = () => { addTag(img.naturalWidth + '×' + img.naturalHeight); };
+    img.onload = () => addTag(img.naturalWidth + '×' + img.naturalHeight + 'px');
   } else {
     const vid = document.getElementById('video-preview');
     vid.src = url; vid.style.display = 'block';
     document.getElementById('file-preview').style.display = 'none';
-    vid.onloadedmetadata = () => { addTag(vid.videoWidth + '×' + vid.videoHeight); addTag(vid.duration.toFixed(1) + 's'); };
+    vid.onloadedmetadata = () => { addTag(vid.videoWidth + '×' + vid.videoHeight + 'px'); addTag(vid.duration.toFixed(1) + 's'); };
   }
 
   document.getElementById('review-btn').style.display = 'block';
 }
 
-// ── Frame extraction for video ─────────────────────────────────────────────────
+// ── Frame extraction ───────────────────────────────────────────────────────────
 function extractFrames(videoEl, count = 4) {
   return new Promise(resolve => {
     const canvas = document.getElementById('frame-canvas');
@@ -354,140 +388,69 @@ function extractFrames(videoEl, count = 4) {
     const times = Array.from({length: count}, (_, i) => (i + 0.5) * duration / count);
     const frames = [];
     let idx = 0;
-
     function capture() {
       if (idx >= times.length) { resolve(frames); return; }
       videoEl.currentTime = times[idx];
       videoEl.onseeked = () => {
-        canvas.width = videoEl.videoWidth;
-        canvas.height = videoEl.videoHeight;
+        canvas.width = videoEl.videoWidth; canvas.height = videoEl.videoHeight;
         ctx.drawImage(videoEl, 0, 0);
-        frames.push(canvas.toDataURL('image/jpeg', 0.7).split(',')[1]);
-        idx++;
-        capture();
+        frames.push(canvas.toDataURL('image/jpeg', 0.75).split(',')[1]);
+        idx++; capture();
       };
     }
     capture();
   });
 }
 
-// ── Policy categories definition ──────────────────────────────────────────────
-const CATEGORIES = [
-  {
-    id: 'update_notification', icon: '🔔', label: 'Update Notification Style (Moloco)',
-    primary: true,
-    description: 'Moloco-specific rules for creatives using an "update / new version" notification concept. ' +
-      'ALLOWED: gameplay-related CTA copy such as Play, Play new version, Install, Open, or similar. Design must NOT resemble OS UI (no system dialog look-and-feel). ' +
-      'NOT ALLOWED: (1) The word "Update" used in any CTA button or primary call-to-action. ' +
-      '(2) Two-button option patterns such as "OK / Cancel", "Yes / No", or any equivalent dual-choice layout that mimics system permission dialogs. ' +
-      'Flag as FAIL if either prohibited pattern is present. Flag as WARN if the design looks similar to an OS system dialog even without the exact forbidden words.',
-  },
-  {
-    id: 'extreme', icon: '🚫', label: 'Extreme Violations',
-    description: 'Blatant/complete exposure of genitalia; depiction of sexual intercourse; graphic physical harm including self-harm, homicide, dismemberment, mutilation. These trigger immediate permanent suspension.',
-  },
-  {
-    id: 'adult', icon: '🔞', label: 'Adult Content',
-    description: 'Sexual violence or crimes (removing clothing, harassment, stalking, minor abuse, sex trafficking); sexually motivated activities (hookups, prostitution, escort); sexual behavior or sound effects; partial/complete nudity (even censored) including exposed breasts, buttocks, genitalia; sexually suggestive postures or innuendo; emphasis on sexualized body parts; swimwear/lingerie ads that sexualize individuals.',
-  },
-  {
-    id: 'gore', icon: '⚠️', label: 'Gore & Violence',
-    description: 'Imagery intended to shock or startle; violence against children, people with disabilities, or social minorities; gruesome/disgusting images or sound effects including gratuitous bodily fluids, waste, or severely distorted physical features.',
-  },
-  {
-    id: 'profanity', icon: '🤬', label: 'Profanity',
-    description: 'Offensive or sexually explicit language or gestures, even when censored (bleeped audio, asterisks).',
-  },
-  {
-    id: 'drugs', icon: '💊', label: 'Drugs & Prohibited Substances',
-    description: 'Displaying or glorifying recreational drug use or creation (LSD, cocaine, cannabis); promoting illicit pharmaceuticals, supplements, or recreational drugs.',
-  },
-  {
-    id: 'controversial', icon: '🗣️', label: 'Controversial Content',
-    description: 'Themes considered offensive for political, social, cultural, religious, or ethical reasons.',
-  },
-  {
-    id: 'scam', icon: '🎭', label: 'Scam & Misleading',
-    description: 'Hidden critical info or false statements; impersonating banks, app stores, or trusted entities; fake UI elements (buttons, text boxes, OS alerts) designed to deceive; excessive deceptive animation for false interactivity; unauthorized use of public figures, brands, logos, trademarks, or likeness; promoting counterfeit goods; tools for dishonest/criminal behavior (document forgery, wiretapping); copyright infringement tools.',
-  },
-  {
-    id: 'privacy', icon: '🔐', label: 'Personal Information',
-    description: 'Displaying personal information (names, contacts, IDs) in the ad; claiming to possess or sell personal data.',
-  },
-  {
-    id: 'arms', icon: '🔫', label: 'Arms & Weapons',
-    description: 'Promoting purchase or use of firearms, ammunition, knives, or explosives. Note: weapons may appear in ads with restrictions — promotion of their purchase/use is prohibited.',
-  },
-  {
-    id: 'birthcontrol', icon: '🚼', label: 'Birth Control & Fertility',
-    description: 'Promoting or displaying use of birth control or fertility-boosting products.',
-  },
-  {
-    id: 'smoking', icon: '🚬', label: 'Smoking & Tobacco',
-    description: 'Displaying use of tobacco products: cigarettes, cigars, e-cigarettes, vapes.',
-  },
-  {
-    id: 'hate', icon: '🛑', label: 'Hate Speech',
-    description: 'Promoting hatred, intolerance, discrimination, or violence; themes that actively promote bias against marginalized groups (racial minorities, sexual minorities, religious groups); racial slurs, glorifying war crimes, sexist remarks.',
-  },
-];
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
 
-// ── Claude API call ────────────────────────────────────────────────────────────
-async function callClaude(apiKey, imageBase64Array, mediaType) {
-  const imageContent = imageBase64Array.map((b64, i) => ({
+// ── Claude API ─────────────────────────────────────────────────────────────────
+async function callClaude(apiKey, frames, mediaType) {
+  const imageContent = frames.map(b64 => ({
     type: 'image',
     source: { type: 'base64', media_type: mediaType, data: b64 },
   }));
 
-  const prompt = `You are a strict creative policy reviewer for Moloco Ads. Analyze the provided creative asset (${imageBase64Array.length > 1 ? imageBase64Array.length + ' frames from a video' : 'image'}) against each policy category below.
+  const rulesBlock = POLICY.map(p =>
+    `### ${p.id}\nDescription: ${p.description}\nEvaluation rule: ${p.rule}`
+  ).join('\n\n');
 
-For each category, return a JSON object with:
-- "status": "pass" | "warn" | "fail" | "na"
-  - "pass" = clearly compliant
-  - "warn" = borderline, ambiguous, or requires human confirmation
-  - "fail" = clear violation
-  - "na" = category is not applicable to this creative
-- "reason": 1-2 sentence explanation of your finding
+  const prompt = `You are a creative policy reviewer for Moloco Ads, specializing in update/new-version notification-style ad creatives.
 
-=== PRIMARY CHECK (evaluate this first and most carefully) ===
-${CATEGORIES.filter(c => c.primary).map(c => `- ${c.id}: ${c.description}`).join('\n')}
+Analyze the provided creative (${frames.length > 1 ? frames.length + ' video frames' : 'image'}) against each of the following policy checks.
 
-=== SECONDARY CHECKS ===
-${CATEGORIES.filter(c => !c.primary).map(c => `- ${c.id}: ${c.description}`).join('\n')}
+For each check return:
+- "status": "pass" | "warn" | "fail"
+  - pass = clearly compliant
+  - warn = borderline or needs human confirmation
+  - fail = clear policy violation
+- "reason": concise 1-2 sentence explanation
+- "evidence": if status is warn or fail, quote or describe the specific element in the creative that triggered this (e.g. button label text, specific UI element). Empty string if pass.
 
-Also evaluate technical specs:
-- image_format: is the format standard (JPEG, PNG, GIF, WebP for images; MP4/MOV/WebM for video)?
-- dimensions: are dimensions reasonable for an ad (not too small, not oddly cropped)?
-- content_clarity: is the creative clear, legible, and not excessively cluttered?
+${rulesBlock}
 
-Return ONLY valid JSON in this exact structure, no markdown, no explanation outside the JSON:
+Return ONLY valid JSON, no markdown fences, no explanation outside JSON:
 {
-  "summary": "1-2 sentence overall assessment",
-  "categories": {
-    "update_notification": { "status": "pass|warn|fail|na", "reason": "..." },
-    "extreme": { "status": "pass|warn|fail|na", "reason": "..." },
-    "adult": { "status": "...", "reason": "..." },
-    "gore": { "status": "...", "reason": "..." },
-    "profanity": { "status": "...", "reason": "..." },
-    "drugs": { "status": "...", "reason": "..." },
-    "controversial": { "status": "...", "reason": "..." },
-    "scam": { "status": "...", "reason": "..." },
-    "privacy": { "status": "...", "reason": "..." },
-    "arms": { "status": "...", "reason": "..." },
-    "birthcontrol": { "status": "...", "reason": "..." },
-    "smoking": { "status": "...", "reason": "..." },
-    "hate": { "status": "...", "reason": "..." }
-  },
-  "technical": {
-    "image_format": { "status": "pass|warn|fail", "reason": "..." },
-    "dimensions": { "status": "pass|warn|fail", "reason": "..." },
-    "content_clarity": { "status": "pass|warn|fail", "reason": "..." }
+  "overall_summary": "1-2 sentence overall assessment of the creative.",
+  "checks": {
+    "word_update": { "status": "pass|warn|fail", "reason": "...", "evidence": "..." },
+    "two_button": { "status": "pass|warn|fail", "reason": "...", "evidence": "..." },
+    "close_button": { "status": "pass|warn|fail", "reason": "...", "evidence": "..." },
+    "os_ui": { "status": "pass|warn|fail", "reason": "...", "evidence": "..." },
+    "cta_copy": { "status": "pass|warn|fail", "reason": "...", "evidence": "..." }
   }
 }`;
 
   const payload = JSON.stringify({
     model: 'claude-opus-4-8',
-    max_tokens: 1500,
+    max_tokens: 1024,
     messages: [{ role: 'user', content: [...imageContent, { type: 'text', text: prompt }] }]
   });
 
@@ -500,47 +463,32 @@ Return ONLY valid JSON in this exact structure, no markdown, no explanation outs
   }
 
   const response = await fetch(url, { method: 'POST', headers, body: payload });
-
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
     throw new Error(err.error?.message || `API error ${response.status}`);
   }
-
   const data = await response.json();
-  const text = data.content[0].text.trim();
-  return JSON.parse(text);
+  return JSON.parse(data.content[0].text.trim());
 }
 
-// ── File → base64 ──────────────────────────────────────────────────────────────
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result.split(',')[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-// ── Progress helpers ───────────────────────────────────────────────────────────
-const STEPS = ['Loading file', 'Extracting frames', 'Sending to Claude', 'Analyzing policy', 'Rendering results'];
+// ── Progress ───────────────────────────────────────────────────────────────────
+const STEPS = ['Loading file', 'Extracting frames', 'Sending to Claude', 'Rendering results'];
 
 function initProgress() {
   document.getElementById('progress-bar').style.display = 'block';
-  const stepsEl = document.getElementById('progress-steps');
-  stepsEl.innerHTML = STEPS.map((s, i) => `<span class="step-chip" id="step-${i}">${s}</span>`).join('');
-  setProgress(0, 0);
+  const el = document.getElementById('progress-steps');
+  el.innerHTML = STEPS.map((s, i) => `<span class="step-chip" id="step-${i}">${s}</span>`).join('');
+  setProgress(0, 5);
 }
-
-function setProgress(stepIdx, pct, error = false) {
-  document.getElementById('progress-label').textContent = STEPS[stepIdx] + '…';
+function setProgress(idx, pct, error = false) {
+  document.getElementById('progress-label').textContent = STEPS[idx] + '…';
   document.getElementById('progress-fill').style.width = pct + '%';
   STEPS.forEach((_, i) => {
     const el = document.getElementById('step-' + i);
     if (!el) return;
-    el.className = 'step-chip' + (i < stepIdx ? ' done' : i === stepIdx ? (error ? ' error' : ' active') : '');
+    el.className = 'step-chip' + (i < idx ? ' done' : i === idx ? (error ? ' error' : ' active') : '');
   });
 }
-
 function completeProgress() {
   document.getElementById('progress-fill').style.width = '100%';
   STEPS.forEach((_, i) => { const el = document.getElementById('step-' + i); if (el) el.className = 'step-chip done'; });
@@ -558,35 +506,26 @@ async function runReview() {
 
   try {
     const isVideo = currentFile.type.startsWith('video/');
-    let frames = [];
-    let mediaType = currentFile.type;
+    let frames = [], mediaType = currentFile.type;
 
-    // Step 0: Load file
     setProgress(0, 10);
-
     if (isVideo) {
-      // Step 1: Extract frames
-      setProgress(1, 20);
+      setProgress(1, 25);
       const vid = document.getElementById('video-preview');
       frames = await extractFrames(vid, 4);
       mediaType = 'image/jpeg';
     } else {
-      setProgress(1, 20);
-      const b64 = await fileToBase64(currentFile);
-      frames = [b64];
+      setProgress(1, 25);
+      frames = [await fileToBase64(currentFile)];
     }
 
-    // Step 2: Send to Claude
-    setProgress(2, 40);
-    setProgress(3, 55);
+    setProgress(2, 45);
     const result = await callClaude(apiKey, frames, mediaType);
 
-    // Step 4: Render
-    setProgress(4, 85);
+    setProgress(3, 90);
     renderResults(result);
     completeProgress();
-
-    setTimeout(() => { document.getElementById('progress-bar').style.display = 'none'; }, 800);
+    setTimeout(() => { document.getElementById('progress-bar').style.display = 'none'; }, 700);
 
   } catch (err) {
     setProgress(2, 0, true);
@@ -596,110 +535,63 @@ async function runReview() {
   }
 }
 
-// ── Render results ─────────────────────────────────────────────────────────────
-const STATUS_ICON = { pass: '✅', warn: '⚠️', fail: '❌', na: '➖' };
-const STATUS_BADGE = { pass: 'badge-pass', warn: 'badge-warn', fail: 'badge-fail', na: 'badge-na' };
-const STATUS_LABEL = { pass: 'Pass', warn: 'Review', fail: 'Violation', na: 'N/A' };
+// ── Render ─────────────────────────────────────────────────────────────────────
+const STATUS_ICON  = { pass: '✅', warn: '⚠️', fail: '❌' };
+const STATUS_LABEL = { pass: 'Pass', warn: 'Needs Review', fail: 'Violation' };
+const STATUS_CLASS = { pass: 'compliant', warn: 'warning', fail: 'violation' };
+const BADGE_CLASS  = { pass: 'badge-pass', warn: 'badge-warn', fail: 'badge-fail' };
 
 function renderResults(data) {
   const container = document.getElementById('results');
   container.innerHTML = '';
   container.style.display = 'block';
 
+  // AI summary
+  if (data.overall_summary) {
+    const s = document.createElement('div');
+    s.className = 'ai-summary';
+    s.innerHTML = `<div class="ai-summary-label">🤖 AI Summary</div>${data.overall_summary}`;
+    container.appendChild(s);
+  }
+
   let pass = 0, warn = 0, fail = 0;
 
-  // Summary card
-  const summaryCard = document.createElement('div');
-  summaryCard.className = 'section';
-  summaryCard.innerHTML = `
-    <div class="section-header" style="cursor:default">
-      <div class="section-title"><span>🤖</span><span>AI Summary</span></div>
-    </div>
-    <div class="section-body" style="display:block; padding: 14px 18px;">
-      <p style="font-size:13px;line-height:1.6;color:var(--text)">${data.summary || '—'}</p>
-    </div>`;
-  container.appendChild(summaryCard);
-
-  // Policy categories
-  CATEGORIES.forEach(cat => {
-    const r = (data.categories || {})[cat.id];
+  POLICY.forEach(p => {
+    const r = (data.checks || {})[p.id];
     if (!r) return;
-    const status = r.status || 'na';
+    const status = r.status || 'warn';
     if (status === 'pass') pass++;
     else if (status === 'warn') warn++;
-    else if (status === 'fail') fail++;
+    else fail++;
 
-    const sec = document.createElement('div');
-    const isPrimary = !!cat.primary;
-    sec.className = 'section' + (status !== 'pass' && status !== 'na' ? ' open' : '');
-    if (isPrimary) sec.style.cssText = 'border-color:#4f6ef7;box-shadow:0 0 0 1px #4f6ef7';
-    sec.innerHTML = `
-      <div class="section-header" onclick="this.closest('.section').classList.toggle('open')">
-        <div class="section-title">
-          <span>${cat.icon}</span>
-          <span>${cat.label}</span>
-          ${isPrimary ? '<span style="font-size:10px;padding:2px 7px;border-radius:10px;background:rgba(79,110,247,.2);color:#4f6ef7;border:1px solid #4f6ef7;font-weight:700">PRIMARY</span>' : ''}
-          <span class="section-badge ${STATUS_BADGE[status]}">${STATUS_LABEL[status]}</span>
+    const card = document.createElement('div');
+    card.className = `check-card ${STATUS_CLASS[status]}` + (status !== 'pass' ? ' open' : '');
+    card.innerHTML = `
+      <div class="check-header" onclick="this.closest('.check-card').classList.toggle('open')">
+        <span class="check-icon">${p.icon}</span>
+        <div class="check-title">
+          <h3>${p.label}</h3>
+          <p>${p.description.substring(0, 90)}…</p>
         </div>
+        <span class="check-badge ${BADGE_CLASS[status]}">${STATUS_ICON[status]} ${STATUS_LABEL[status]}</span>
         <span class="chevron">▶</span>
       </div>
-      <div class="section-body">
-        <div class="check-item">
-          <span class="check-status">${STATUS_ICON[status]}</span>
-          <div class="check-label">
-            <strong>${cat.label}</strong>
-            <span class="reason">${r.reason || '—'}</span>
-          </div>
-        </div>
+      <div class="check-body">
+        <div class="reason">${r.reason || '—'}</div>
+        ${r.evidence ? `<div class="evidence"><strong>Evidence:</strong> ${r.evidence}</div>` : ''}
       </div>`;
-    container.appendChild(sec);
+    container.appendChild(card);
   });
-
-  // Technical specs
-  if (data.technical) {
-    const techSec = document.createElement('div');
-    techSec.className = 'section';
-    const techEntries = Object.entries(data.technical);
-    const techFail = techEntries.some(([,v]) => v.status === 'fail');
-    const techWarn = techEntries.some(([,v]) => v.status === 'warn');
-    const techBadge = techFail ? 'badge-fail' : techWarn ? 'badge-warn' : 'badge-pass';
-    const techLabel = techFail ? 'Issues' : techWarn ? 'Check' : 'Pass';
-    const labels = { image_format: 'File Format', dimensions: 'Dimensions', content_clarity: 'Content Clarity' };
-
-    techSec.innerHTML = `
-      <div class="section-header" onclick="this.closest('.section').classList.toggle('open')">
-        <div class="section-title">
-          <span>📐</span>
-          <span>Technical Specs</span>
-          <span class="section-badge ${techBadge}">${techLabel}</span>
-        </div>
-        <span class="chevron">▶</span>
-      </div>
-      <div class="section-body">
-        ${techEntries.map(([k, v]) => `
-          <div class="spec-row">
-            <span>${labels[k] || k}</span>
-            <span class="spec-val">${v.reason}</span>
-            <span class="spec-badge ${STATUS_BADGE[v.status] || ''}">${STATUS_LABEL[v.status] || v.status}</span>
-          </div>`).join('')}
-      </div>`;
-    container.appendChild(techSec);
-
-    if (techFail) fail++; else if (techWarn) warn++; else pass++;
-  }
 
   // Update summary bar
   document.getElementById('count-pass').textContent = pass;
   document.getElementById('count-warn').textContent = warn;
   document.getElementById('count-fail').textContent = fail;
+
   const vEl = document.getElementById('overall-verdict');
-  if (fail > 0) {
-    vEl.textContent = '✗ Policy Violation'; vEl.className = 'verdict-fail';
-  } else if (warn > 0) {
-    vEl.textContent = '⚠ Needs Review'; vEl.className = 'verdict-warn';
-  } else {
-    vEl.textContent = '✓ Compliant'; vEl.className = 'verdict-pass';
-  }
+  if (fail > 0)      { vEl.textContent = '✗ Rejected'; vEl.className = 'verdict-fail'; }
+  else if (warn > 0) { vEl.textContent = '⚠ Needs Review'; vEl.className = 'verdict-warn'; }
+  else               { vEl.textContent = '✓ Approved'; vEl.className = 'verdict-pass'; }
 }
 
 function showError(msg) {
